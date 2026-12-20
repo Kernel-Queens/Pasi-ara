@@ -1,4 +1,4 @@
-<img width="1672" height="902" alt="image" src="https://github.com/user-attachments/assets/59b16253-7d04-4998-81f1-a2e13a2e3258" /># Pasi-ara
+# Pasi-ara
 Community food rescue portal with verified voice intake, zone matching, volunteer dispatch, dual-OTP handover, and an AI voice help desk,DynamoDB-backed API ready.
 ## Summary
 Adds the complete **Pasi Ara** web portal (`index.html`) to `main` with five integrated tabs, registration verification, dual-OTP handover, and an AI voice help desk.
