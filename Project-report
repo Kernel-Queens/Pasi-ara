@@ -1,0 +1,32 @@
+PROJECT REPORT
+Pasi Ara — Helping Extra Event Food Reach People Who Need ItThe Short VersionWhen big events and functions end, good food often goes to waste while nearby people, families, and shelters are looking for a meal. Pasi Ara connects people who have extra food with verified people who need it—using simple voice prompts, fair meal limits, and two-step OTP checks so food gets delivered safely without hoarding or guesswork.   Why We Built ItEvent food rescue usually runs into everyday snags:People taking more than their share: Without limits, a few requests can wipe out food meant for families or group shelters.Hard-to-use apps: Typing on small screens isn't easy for everyone, especially when someone just wants to speak their location and get help fast.Unclear handoffs: It's hard to know who picked up the food, whether they showed up on time, or if it actually reached the right person.Outdated lists: Who needs extra support can change from month to month.How Pasi Ara WorksPasi Ara is built around five roles across 18 local zones so everyone has a clear step in the chain:   1. Voice Intake (For People Requesting Food)Users first verify their registration ID (SGL-* or NEEDY-* for single people, FAM-* for families, and COM-* for community clusters).Single-person IDs are capped at 1 meal so nobody hoards food, while family and community IDs match their registered household or group size.Users can speak or type their zone or neighborhood name—like "zone 13", "Vengal", or "Anna Nagar"—and get a 5-digit Delivery OTP right away.2. Association Matching (Coordinating the Handshake)Coordinators match leftover food batches with waiting requests in the same or a neighboring zone.If food is close to expiring (1 hour or less), there's a Temple Fallback option so it doesn't go bad waiting for a match.Once matched, the batch goes out only to approved volunteers covering that area.3. Event Manager (Posting Leftovers & Checking Pickup)Event or hall managers enter the venue name, contact number, address, zone, meal count, and hours left before expiry, while seeing nearby food requests.When a volunteer accepts a batch, a 4-digit Pickup OTP is shared so the manager can confirm the right person before handing over the food.4. Delivery (Picking Up & Dropping Off Safely)Approved volunteers can switch sessions, accept a batch (locking it so two people don't chase the same pickup), or mark themselves Unavailable so the next eligible volunteer is notified.Volunteers can send quick arrival notes through a masked relay code (RELAY-XXXX).At drop-off, the volunteer enters the recipient's 5-digit Delivery OTP to mark the batch as delivered, updating both the delivery view and the recipient's screen.5. NGO Eligibility (Monthly Check-Ins)Partner NGOs can review IDs month by month, see which ones became eligible or ineligible over time on a visual chart, toggle statuses manually, or test a monthly rotation.AI Voice Help DeskA floating voice-and-text helper can jump to any tab, load or clear sample data, explain meal limits.4. Technical Stack
+Frontend: Single-file HTML5, CSS3 (responsive grid/flexbox, custom CSS variables, animations), and Vanilla JavaScript (zero external JS frameworks).
+
+Voice & Accessibility: Web Speech API (SpeechRecognition / webkitSpeechRecognition for input, speechSynthesis for en-IN spoken feedback).
+
+Data Visualization: Dynamically generated inline SVG charts for monthly NGO eligibility audits.
+
+Persistence: Client-side localStorage storing batches, requests, active volunteer session, and monthly NGO audit state.
+
+Typography: Google Fonts (Plus Jakarta Sans and JetBrains Mono)What backend.py Handles
+DynamoDB Client & Resource Setup: Uses boto3 to initialize and interact with DynamoDB tables so application data is stored persistently rather than relying solely on browser storage.
+
+Food Batches & Dispatch State: Stores surplus food postings (venue details, zone, meal count, expiry window, status, volunteer claims, and handover/delivery OTP states) so coordinators, event managers, and volunteers can track batches across stages.
+
+Beneficiary Requests & Eligibility Records: Tracks meal requests, registration IDs, meal caps, and NGO eligibility statuses across zones and survey periods.
+
+Atomic & Consistent Updates: Uses DynamoDB operations through boto3 to update batch statuses, claim assignments, and delivery confirmations reliably as workflows progress.
+
+Why boto3 + DynamoDB Fits Pasi Ara
+Flexible Schema for Multi-Role Workflows: Surplus batches, voice requests, volunteer assignments, and monthly eligibility records have distinct attributes, which DynamoDB handles cleanly without rigid relational migrations.
+
+Fast Zone & Status Lookups: Supports quick reads and updates as batches move from unmatched postings to dispatched pickups, claimed deliveries, and verified completions.
+
+Open-Source Python Integration: Using boto3 keeps the backend in Python with standard AWS SDK patterns, making it straightforward to extend with API endpoints, authentication, or real-time notifications.What's Next (Future Roadmap)
+Backend & Real-Time Sync: Replace localStorage with a shared backend database and real-time WebSockets so Event Managers, Associations, Volunteers, and NGOs operate across separate devices with true server-side atomic locking.
+
+Regional Language Voice Support: Expand Web Speech intake and TTS beyond en-IN to Tamil and other local languages for broader beneficiary accessibility.
+
+SMS / IVR Integration: Connect Dual-OTP delivery and relay notes to an SMS/IVR gateway so beneficiaries and volunteers don't need a browser open to receive codes.
+
+Map & Routing Integration: Upgrade zone adjacency matching with live GPS coordinates and ETA routing for volunteers.
