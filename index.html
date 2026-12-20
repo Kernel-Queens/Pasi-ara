@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pasi Ara — Community Food Rescue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fbf7f1;
+      --bg-glow-1: rgba(234, 88, 12, 0.14);
+      --bg-glow-2: rgba(217, 119, 6, 0.11);
+      --surface: #ffffff;
+      --surface-soft: #faf7f4;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #e7e2dc;
+      --accent: #c2410c;
+      --accent-mid: #ea580c;
+      --accent-dark: #7c2d12;
+      --accent-soft: #fff7ed;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --blue: #1d4ed8;
+      --blue-bg: #dbeafe;
+      --slate-bg: #f1f5f9;
+      --slate: #475569;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --shadow-sm: 0 4px 14px rgba(28, 25, 23, 0.05);
+      --shadow-md: 0 12px 28px rgba(124, 45, 18, 0.10);
+      --shadow-lg: 0 22px 48px rgba(28, 25, 23, 0.18);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 420px at 12% -6%, var(--bg-glow-1), transparent 65%),
+        radial-gradient(760px 380px at 92% 4%, var(--bg-glow-2), transparent 62%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    code {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      background: #f5f0ea;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    header {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(640px 260px at 85% 15%, rgba(251, 191, 36, 0.28), transparent 60%),
+        linear-gradient(135deg, #9a3412 0%, var(--accent) 52%, var(--accent-mid) 100%);
+      color: #fff;
+      padding: 32px 24px 54px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 22px 22px;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .wrap { position: relative; max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 6px;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      font-size: 18px;
+    }
+    header h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
+    header p { margin: 0; opacity: 0.94; font-size: 14px; font-weight: 500; }
+
+    .headcount-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-radius: 16px;
+      padding: 12px 18px;
+      text-align: right;
+      backdrop-filter: blur(10px);
+      min-width: 205px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .headcount-badge:hover { transform: translateY(-2px); }
+    .headcount-badge.pulse { animation: hcFlash 0.65s ease; }
+    @keyframes hcFlash {
+      0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7); }
+      100% { box-shadow: 0 0 0 14px rgba(255, 255, 255, 0); }
+    }
+    .headcount-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #86efac;
+      box-shadow: 0 0 0 4px rgba(134, 239, 172, 0.28);
+      animation: liveBeat 1.8s ease-in-out infinite;
+    }
+    @keyframes liveBeat {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.75; }
+    }
+    .headcount-badge .hc-val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .hc-delta {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+    .hc-delta.up { background: #dcfce7; color: var(--green); }
+    .hc-delta.down { background: #fee2e2; color: var(--red); }
+    .headcount-badge .hc-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.92;
+      margin-top: 4px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-top: -30px;
+      margin-bottom: 18px;
+    }
+    .metric {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .metric::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 16px;
+      height: 3px;
+      border-radius: 0 0 999px 999px;
+      background: linear-gradient(90deg, var(--accent-mid), #f59e0b);
+      opacity: 0.75;
+    }
+    .metric:hover {
+      transform: translateY(-3px);
+      border-color: #fed7aa;
+      box-shadow: 0 16px 32px rgba(124, 45, 18, 0.13);
+    }
+    .metric .val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      font-variant-numeric: tabular-nums;
+    }
+    .metric .lbl { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding: 6px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      backdrop-filter: blur(8px);
+    }
+    .tab-btn {
+      position: relative;
+      flex: 1;
+      min-width: 150px;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover:not(.active) {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(154, 52, 18, 0.26);
+    }
+    .pill-count {
+      display: none;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+    .tab-btn.active .pill-count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 44px;
+      animation: panelFade 0.24s ease;
+    }
+    .panel.active { display: block; }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h2 { margin: 0 0 6px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    h3 { margin: 22px 0 10px; font-size: 16px; font-weight: 700; color: var(--accent-dark); }
+    .sub { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+
+    label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-top: 14px; text-transform: uppercase; letter-spacing: 0.04em; }
+    select, input {
+      width: 100%;
+      max-width: 460px;
+      padding: 11px 14px;
+      margin-top: 6px;
+      border-radius: 11px;
+      border: 1px solid #d6d0c8;
+      font-family: inherit;
+      font-size: 15px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    select:focus, input:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--accent-mid);
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.14);
+    }
+    .btn {
+      margin-top: 14px;
+      padding: 11px 18px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #16a34a, var(--green));
+      color: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(21, 128, 61, 0.22);
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.03); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+    .btn.ghost { background: #f6f3ee; color: var(--ink); border: 1px solid var(--line); box-shadow: none; }
+    .btn.ghost:hover:not(:disabled) { background: #efe9e0; border-color: #d6cfc5; }
+    .btn.warn { background: var(--red-bg); color: var(--red); border: 1px solid #fecaca; box-shadow: none; }
+    .btn.sm { margin-top: 0; padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+    .btn.mic-big {
+      width: 100%;
+      max-width: 480px;
+      padding: 18px 22px;
+      font-size: 17.5px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent-mid), var(--accent-dark));
+      box-shadow: 0 12px 26px rgba(154, 52, 18, 0.28);
+    }
+
+    .voice-hero {
+      padding: 26px;
+      border-radius: 18px;
+      background:
+        radial-gradient(500px 180px at 50% 0%, rgba(251, 146, 60, 0.16), transparent 70%),
+        #fffaf4;
+      border: 1px solid #fed7aa;
+      text-align: center;
+    }
+    .step-box {
+      max-width: 640px;
+      margin: 0 auto 16px;
+      padding: 18px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid #f2dfd0;
+      box-shadow: 0 4px 14px rgba(28, 25, 23, 0.04);
+      text-align: left;
+    }
+    .step-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .step-row input { flex: 1; min-width: 220px; margin: 0; }
+    .step-row .btn { margin: 0; }
+    .demo-ids { margin-top: 10px; font-size: 12px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .policy-note {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid #fed7aa;
+      color: var(--accent-dark);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .status-verified { color: var(--green); font-weight: 700; font-size: 13px; margin-top: 10px; }
+    .status-err { color: var(--red); font-weight: 700; font-size: 13px; margin-top: 10px; }
+
+    .transcript {
+      margin: 16px auto 0;
+      max-width: 640px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1.5px dashed #fb923c;
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .otp-receipt {
+      margin: 12px auto 0;
+      max-width: 640px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--green-bg);
+      color: var(--green);
+      font-weight: 700;
+      font-size: 14px;
+      display: none;
+    }
+    .delivery-banner {
+      margin: 12px auto 0;
+      max-width: 640px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--blue-bg);
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      font-weight: 700;
+      font-size: 14px;
+      text-align: left;
+    }
+    .otp-alert {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #fef3c7, #fffbeb);
+      border: 1px solid #f59e0b;
+      color: var(--ink);
+      font-size: 13.5px;
+    }
+
+    .notice {
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #fffbeb, #fef3c7);
+      border: 1px solid #fcd34d;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+    .notice ul { margin: 6px 0 0; padding-left: 18px; }
+
+    .card {
+      position: relative;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent-mid);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin: 12px 0;
+      background: #fcfbfa;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(28, 25, 23, 0.06); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+    .badge.open { background: var(--green-bg); color: var(--green); }
+    .badge.unmatched { background: var(--slate-bg); color: var(--slate); }
+    .badge.claimed { background: var(--blue-bg); color: var(--blue); }
+    .badge.temple { background: var(--amber-bg); color: var(--amber); }
+    .badge.delivered { background: #e7e5e4; color: #44403c; }
+    .badge.ineligible { background: var(--red-bg); color: var(--red); }
+    .match-note { margin-top: 8px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .venue-note { margin-top: 6px; font-size: 13px; color: var(--ink); }
+    .match-ok { color: var(--green); font-weight: 700; }
+    .err-note { margin-top: 6px; font-size: 13px; color: var(--red); font-weight: 600; }
+
+    .roster { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
+    .roster-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .roster-chip.declined { background: var(--red-bg); color: var(--red); border-color: #fecaca; }
+    .roster-chip.assigned { background: var(--blue-bg); color: var(--blue); border-color: #bfdbfe; }
+
+    .match-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+    .match-controls select { margin: 0; max-width: 380px; padding: 8px 11px; font-size: 13px; }
+
+    .otp-box { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+    .otp-box input { max-width: 230px; margin: 0; }
+    .otp-box .btn { margin: 0; }
+    .relay-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .actions-row { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .rider-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1px solid #fed7aa;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+    .rider-bar select { margin: 0; max-width: 280px; padding: 8px 11px; }
+
+    /* NGO Tab Styles */
+    .ngo-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+    .ngo-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .ngo-controls select, .ngo-controls input { margin: 0; padding: 8px 12px; font-size: 13.5px; width: auto; min-width: 170px; }
+    .ngo-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .ngo-kpi {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .ngo-kpi .k-val { font-family: "JetBrains Mono", monospace; font-size: 22px; font-weight: 700; color: var(--accent-dark); }
+    .ngo-kpi .k-lbl { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .chart-card {
+      background: #fffaf4;
+      border: 1px solid #fed7aa;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .chart-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; margin-top: 8px; }
+    .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    table.ngo-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.ngo-table th, table.ngo-table td { padding: 11px 13px; text-align: left; border-bottom: 1px solid var(--line); }
+    table.ngo-table th { background: var(--surface-soft); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    table.ngo-table tr:last-child td { border-bottom: none; }
+    .shift-tag { font-family: "JetBrains Mono", monospace; font-size: 11px; padding: 3px 7px; border-radius: 999px; background: var(--slate-bg); color: var(--slate); }
+    .shift-tag.drop { background: var(--red-bg); color: var(--red); }
+    .shift-tag.gain { background: var(--green-bg); color: var(--green); }
+
+    /* Floating Help Desk AI Voice Assistant */
+    .help-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 14px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(135deg, var(--accent-mid), var(--accent-dark));
+      color: #fff;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 14px 30px rgba(124, 45, 18, 0.38);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .help-fab::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #86efac;
+      box-shadow: 0 0 0 4px rgba(134, 239, 172, 0.3);
+    }
+    .help-fab:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 18px 36px rgba(124, 45, 18, 0.45); }
+
+    .help-drawer {
+      position: fixed;
+      right: 22px;
+      bottom: 84px;
+      z-index: 1000;
+      width: min(372px, calc(100vw - 32px));
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      animation: panelFade 0.2s ease;
+    }
+    .help-drawer.open { display: flex; }
+    .help-head {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .help-head button {
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .help-log {
+      padding: 12px;
+      max-height: 250px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #faf7f4;
+    }
+    .help-msg {
+      padding: 9px 12px;
+      border-radius: 13px;
+      font-size: 13px;
+      line-height: 1.45;
+      max-width: 90%;
+    }
+    .help-msg.bot { background: #fff; border: 1px solid var(--line); align-self: flex-start; }
+    .help-msg.user { background: var(--accent); color: #fff; align-self: flex-end; }
+    .help-quick {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 9px 12px 0;
+    }
+    .help-quick button {
+      padding: 5px 10px;
+      font-size: 11px;
+      border-radius: 999px;
+      border: 1px solid #e6ddd2;
+      background: #fffaf4;
+      color: var(--accent-dark);
+      cursor: pointer;
+      font-weight: 700;
+      transition: background 0.15s ease;
+    }
+    .help-quick button:hover { background: #ffedd5; }
+    .help-input-row {
+      display: flex;
+      gap: 6px;
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+    }
+    .help-input-row input {
+      margin: 0;
+      padding: 9px 11px;
+      font-size: 13px;
+      flex: 1;
+      min-width: 0;
+    }
+    .help-input-row button {
+      margin: 0;
+      padding: 9px 12px;
+      font-size: 12px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .help-mic-btn { background: var(--accent); color: #fff; }
+    .help-send-btn { background: var(--green); color: #fff; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="header-top">
+        <div>
+          <div class="brand-title">
+            <span class="brand-mark" aria-hidden="true">🍲</span>
+            <h1>Pasi Ara</h1>
+          </div>
+          <p>Authorized-pool food rescue — Verified voice intake, Match gate, Broadcast &amp; Dual-OTP</p>
+        </div>
+        <div class="headcount-badge" id="headcountBadge" aria-label="Registered People Headcount">
+          <div class="headcount-row">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span class="hc-val" id="registeredCount">0</span>
+            <span class="hc-delta" id="headcountDelta">LIVE</span>
+          </div>
+          <div class="hc-lbl">Registered Headcount</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="metrics">
+      <div class="metric"><div class="val" id="mPosted">0</div><div class="lbl">Meals Posted</div></div>
+      <div class="metric"><div class="val" id="mDelivered">0</div><div class="lbl">Meals Verified</div></div>
+      <div class="metric"><div class="val" id="mRequests">0</div><div class="lbl">Open Requests</div></div>
+      <div class="metric"><div class="val" id="mDispatched">0</div><div class="lbl">Dispatched to Delivery</div></div>
+    </div>
+
+    <div class="actions-row">
+      <button class="btn ghost sm" type="button" onclick="seedDemo()">Load Sample Data</button>
+      <button class="btn ghost sm" type="button" onclick="clearAll()">Clear Data</button>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab-btn active" type="button" onclick="openTab('intake', this)">1. Voice Intake (Verified)</button>
+      <button class="tab-btn" type="button" onclick="openTab('assoc', this)">2. Association <span class="pill-count" id="matchBadge">0</span></button>
+      <button class="tab-btn" type="button" onclick="openTab('event', this)">3. Event Manager <span class="pill-count" id="reqBadge">0</span></button>
+      <button class="tab-btn" type="button" onclick="openTab('delivery', this)">4. Delivery <span class="pill-count" id="delivBadge">0</span></button>
+      <button class="tab-btn" type="button" onclick="openTab('ngo', this)">5. NGO Eligibility</button>
+    </nav>
+
+    <!-- VOICE-ONLY NEEDY INTAKE WITH REGISTRATION VERIFICATION -->
+    <section id="intake" class="panel active">
+      <h2>Registered Needy AI Voice Assistant</h2>
+      <p class="sub">1) Verify your Single Person ID (<code>SGL-*</code> / <code>NEEDY-*</code>), Family ID (<code>FAM-*</code>, 2+ members), or Community Cluster ID (<code>COM-*</code>). 2) Speak or type your zone to receive your 5-digit Delivery OTP.</p>
+
+      <div class="voice-hero">
+        <div class="step-box">
+          <strong>Step 1 — Registration Verification</strong>
+          <div class="step-row">
+            <input
+              id="regInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Enter ID (e.g. SGL-101, FAM-002, FAM-101, COM-201)"
+              onkeydown="if (event.key === 'Enter') { event.preventDefault(); verifyRegistration(); }"
+            />
+            <button class="btn" type="button" onclick="verifyRegistration()">Verify Registration</button>
+            <button class="btn ghost" type="button" onclick="listenRegVoice()">Speak ID</button>
+          </div>
+          <div class="demo-ids">
+            <span>Single IDs (1 meal):</span>
+            <button class="btn ghost sm" type="button" onclick="useSampleId('SGL-101')">SGL-101 (1 meal)</button>
+            <button class="btn ghost sm" type="button" onclick="useSampleId('NEEDY-101')">NEEDY-101 (1 meal)</button>
+            <span>Family IDs:</span>
+            <button class="btn ghost sm" type="button" onclick="useSampleId('FAM-002')">FAM-002 (2 members)</button>
+            <button class="btn ghost sm" type="button" onclick="useSampleId('FAM-101')">FAM-101 (4 members)</button>
+            <span>Community:</span>
+            <button class="btn ghost sm" type="button" onclick="useSampleId('COM-201')">COM-201 (6 meals)</button>
+            <button class="btn ghost sm" type="button" onclick="useSampleId('NEEDY-999')">NEEDY-999 (Suspended)</button>
+          </div>
+          <div class="policy-note">
+            <b>Meal Cap Rules:</b> Single-person IDs (<code>SGL-*</code> / <code>NEEDY-*</code>) are locked to <b>1 meal</b>. Family IDs (<code>FAM-*</code>) support <b>2 or more registered members</b> (e.g. <code>FAM-002</code> = 2 meals). Community IDs (<code>COM-*</code>) cover verified shelters/clusters up to their registered cap.
+          </div>
+          <div id="regStatus" class="match-note">Waiting for registration number...</div>
+        </div>
+
+        <button class="btn mic-big" type="button" id="micBtn" onclick="listenVoice()" disabled>
+          Tap &amp; Speak Meal Request (Verify ID First)
+        </button>
+
+        <div class="step-box" style="margin-top:14px;">
+          <strong>Or Type Request (After Verification)</strong>
+          <div class="step-row">
+            <input
+              id="manualReqInput"
+              type="text"
+              placeholder="e.g. zone 13, Thiruvottiyur"
+              onkeydown="if (event.key === 'Enter') { event.preventDefault(); submitManualRequest(); }"
+              disabled
+            />
+            <button class="btn ghost" type="button" id="manualReqBtn" onclick="submitManualRequest()" disabled>Send Request</button>
+          </div>
+        </div>
+
+        <p style="margin:12px 0 0;color:var(--muted);font-size:14px;">
+          Examples: <i>"zone 13, Thiruvottiyur"</i> · <i>"Vengal"</i> · <i>"Anna Nagar family"</i>
+        </p>
+        <div class="transcript" id="voiceText">Welcome to Pasi Ara. Please tell your registration number.</div>
+        <div class="otp-receipt" id="needyOtpReceipt"></div>
+        <div id="needyDeliveryFeed"></div>
+      </div>
+    </section>
+
+    <!-- ASSOCIATION MATCHING & AUTHORIZED ROSTER -->
+    <section id="assoc" class="panel">
+      <h2>Association Matching &amp; Authorized Dispatch</h2>
+      <p class="sub">Match a surplus batch to a waiting needy request (same or nearby zone) to broadcast to authorized volunteers.</p>
+      <h3>Surplus Batches (Match &amp; Roster Gate)</h3>
+      <div id="assocBatches"></div>
+      <h3>Waiting Voice Meal Requests</h3>
+      <div id="assocRequests"></div>
+    </section>
+
+    <!-- EVENT MANAGER -->
+    <section id="event" class="panel">
+      <h2>Event Manager — Post Surplus Food &amp; Verify Pickup OTP</h2>
+      <p class="sub">Provide the function hall details, contact number, and meal count. Enter the volunteer's 4-digit Pickup OTP to hand over food.</p>
+      <div class="notice">
+        <strong>Nearby Demand Alerts</strong>
+        <div id="nearbyAlerts">No waiting requests in this zone or nearby zones.</div>
+      </div>
+      <label for="eHallName">Function Hall / Venue Name</label>
+      <input id="eHallName" type="text" placeholder="e.g. Sri Lakshmi Thirumana Mandapam" />
+      <label for="eContact">Contact Number</label>
+      <input id="eContact" type="tel" placeholder="e.g. +91 98400 12345" />
+      <label for="eAddress">Function Hall Address</label>
+      <input id="eAddress" type="text" placeholder="e.g. 42 Main Road, Near Bus Stand" />
+      <label for="eZone">Zone</label>
+      <select id="eZone" onchange="renderAlerts()"></select>
+      <label for="eMeals">Meal Packs Available</label>
+      <input id="eMeals" type="number" min="1" placeholder="e.g. 40" />
+      <label for="eExpiry">Hours Until Expiry</label>
+      <input id="eExpiry" type="number" min="1" value="2" />
+      <button class="btn" type="button" onclick="postBatch()">Post Surplus Batch</button>
+
+      <h3>Active Batches &amp; Pickup Handover Gate</h3>
+      <div id="eventBatches"></div>
+    </section>
+
+    <!-- DELIVERY (AUTHORIZED VOLUNTEERS ONLY) -->
+    <section id="delivery" class="panel">
+      <h2>Delivery Volunteer — Authorized Broadcast &amp; Dual-OTP</h2>
+      <p class="sub">Switch between authorized volunteers across all 18 zones to test <b>Accept</b> (atomic lock) vs <b>Unavailable</b> (automatic fallback to next eligible member).</p>
+      <div class="rider-bar">
+        <strong>Active Volunteer Session:</strong>
+        <select id="activeRiderSelect" onchange="changeActiveRider(this.value)"></select>
+        <span id="activeRiderMeta" style="color:var(--muted);"></span>
+      </div>
+      <div id="deliveryList"></div>
+    </section>
+
+    <!-- NGO ELIGIBILITY & MONTHLY SURVEY -->
+    <section id="ngo" class="panel">
+      <h2>NGO Eligibility Audit &amp; Monthly Survey</h2>
+      <p class="sub">Partner NGOs review household/individual IDs every month. Eligibility rotates dynamically across months (e.g., an ID eligible in Oct 2026 may become ineligible in Nov 2026 after income/support re-check).</p>
+
+      <div class="ngo-toolbar">
+        <div class="ngo-controls">
+          <select id="ngoMonthSelect" onchange="changeNgoMonth(this.value)"></select>
+          <select id="ngoFilterSelect" onchange="renderNgoTab()">
+            <option value="ALL">All IDs</option>
+            <option value="ELIGIBLE">Eligible Only</option>
+            <option value="INELIGIBLE">Ineligible Only</option>
+            <option value="CHANGED">Changed From Prev Month</option>
+          </select>
+          <input id="ngoSearchInput" type="text" placeholder="Search ID or name..." oninput="renderNgoTab()" />
+        </div>
+        <div class="ngo-controls">
+          <button class="btn ghost sm" type="button" onclick="simulateNextMonthRotation()">Simulate Next Month Rotation</button>
+          <button class="btn ghost sm" type="button" onclick="resetNgoDummyData()">Reset Dummy Survey</button>
+        </div>
+      </div>
+
+      <div class="ngo-summary-grid" id="ngoSummaryGrid"></div>
+
+      <div class="chart-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong>Monthly Eligibility Survey Graph (Dummy NGO Dataset)</strong>
+          <span style="font-size:12px;color:var(--muted);" id="ngoSurveyMeta"></span>
+        </div>
+        <div id="ngoChartContainer" style="margin-top:12px;"></div>
+        <div class="chart-legend">
+          <span><i class="legend-dot" style="background:#15803d;"></i>Eligible IDs</span>
+          <span><i class="legend-dot" style="background:#b91c1c;"></i>Ineligible IDs</span>
+          <span><i class="legend-dot" style="background:#ea580c;"></i>Status Flipped vs Prev Month</span>
+        </div>
+      </div>
+
+      <h3>ID Eligibility Dataset (<span id="ngoTableMonthLabel"></span>)</h3>
+      <div class="table-wrap">
+        <table class="ngo-table">
+          <thead>
+            <tr>
+              <th>Reg ID</th>
+              <th>Name / Unit</th>
+              <th>Type &amp; Cap</th>
+              <th>Zone</th>
+              <th>Prev Month</th>
+              <th>Current Status</th>
+              <th>NGO Audit Reason</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ngoTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Help Desk AI Voice Assistant -->
+  <button class="help-fab" type="button" onclick="toggleHelpDesk()" aria-label="Open Help Desk Voice Assistant">
+    <span>AI Help Desk</span>
+  </button>
+
+  <div class="help-drawer" id="helpDrawer" role="dialog" aria-label="Pasi Ara Help Desk Assistant">
+    <div class="help-head">
+      <span>Pasi Ara — AI Voice Help Desk</span>
+      <button type="button" onclick="toggleHelpDesk()" aria-label="Close">×</button>
+    </div>
+    <div class="help-log" id="helpLog">
+      <div class="help-msg bot">
+        Hi! I'm your Pasi Ara Voice Assistant. Ask me to navigate (e.g. <b>"Open Delivery"</b> or <b>"Open NGO Eligibility"</b>) or fix an issue.
+      </div>
+    </div>
+    <div class="help-quick">
+      <button type="button" onclick="askHelpDesk('Go to Association')">Association</button>
+      <button type="button" onclick="askHelpDesk('Open Event Manager')">Event Manager</button>
+      <button type="button" onclick="askHelpDesk('Open Delivery')">Delivery</button>
+      <button type="button" onclick="askHelpDesk('Open NGO Eligibility')">NGO Eligibility</button>
+      <button type="button" onclick="askHelpDesk('Load sample data')">Sample Data</button>
+    </div>
+    <div class="help-input-row">
+      <input
+        id="helpInput"
+        type="text"
+        placeholder="Ask or speak a command..."
+        onkeydown="if (event.key === 'Enter') { event.preventDefault(); sendHelpText(); }"
+      />
+      <button class="help-mic-btn" type="button" id="helpMicBtn" onclick="listenHelpVoice()" title="Speak">Mic</button>
+      <button class="help-send-btn" type="button" onclick="sendHelpText()">Send</button>
+    </div>
+  </div>
+
+  <script>
+    const ZONES = [
+      "Zone-01 (Central / Egmore)", "Zone-02 (Avadi)", "Zone-03 (Tiruninravur)",
+      "Zone-04 (Ambattur)", "Zone-05 (Anna Nagar)", "Zone-06 (Teynampet)",
+      "Zone-07 (Kodambakkam)", "Zone-08 (Valasaravakkam)", "Zone-09 (Alandur)",
+      "Zone-10 (Adyar)", "Zone-11 (Perungudi)", "Zone-12 (Sholinganallur)",
+      "Zone-13 (Thiruvottiyur)", "Zone-14 (Madhavaram)", "Zone-15 (Royapuram)",
+      "Zone-16 (Tondiarpet)", "Zone-17 (Porur)", "Zone-18 (Tambaram / Pallavaram)"
+    ];
+
+    const REGISTERED_NEEDY = (() => {
+      const registry = {
+        "SGL-101": { name: "Karthik (Single)", zone: "Zone-13 (Thiruvottiyur)", eligible: true, category: "SINGLE", maxMeals: 1 },
+        "SGL-102": { name: "Divya (Single)", zone: "Zone-03 (Tiruninravur)", eligible: true, category: "SINGLE", maxMeals: 1 },
+        "NEEDY-101": { name: "Kala", zone: "Zone-13 (Thiruvottiyur)", eligible: true, category: "SINGLE", maxMeals: 1 },
+        "NEEDY-102": { name: "Selvam", zone: "Zone-13 (Thiruvottiyur)", eligible: true, category: "SINGLE", maxMeals: 1 },
+        "NEEDY-201": { name: "Revathi", zone: "Zone-03 (Tiruninravur)", eligible: true, category: "SINGLE", maxMeals: 1 },
+        "NEEDY-301": { name: "Murugan", zone: "Zone-05 (Anna Nagar)", eligible: true, category: "SINGLE", maxMeals: 1 },
+        "NEEDY-999": { name: "Unverified Account", zone: "Zone-13 (Thiruvottiyur)", eligible: false, category: "SINGLE", maxMeals: 0 },
+        "FAM-002": { name: "Rajan 2-Member Family", zone: "Zone-13 (Thiruvottiyur)", eligible: true, category: "FAMILY", maxMeals: 2 },
+        "FAM-101": { name: "Kala Family Registry", zone: "Zone-13 (Thiruvottiyur)", eligible: true, category: "FAMILY", maxMeals: 4 },
+        "FAM-102": { name: "Tiruninravur Family Registry", zone: "Zone-03 (Tiruninravur)", eligible: true, category: "FAMILY", maxMeals: 5 },
+        "COM-201": { name: "Anna Nagar Shelter Cluster", zone: "Zone-05 (Anna Nagar)", eligible: true, category: "COMMUNITY", maxMeals: 6 }
+      };
+      const sampleNames = ["Anitha", "Bala", "Chitra", "Deepak", "Eswari", "Farhan", "Gita", "Hari", "Indra", "Jothi"];
+      for (let i = 103; i <= 225; i++) {
+        const id = `NEEDY-${i}`;
+        if (!registry[id]) {
+          registry[id] = {
+            name: `${sampleNames[i % sampleNames.length]} ${i}`,
+            zone: ZONES[i % ZONES.length],
+            eligible: true,
+            category: "SINGLE",
+            maxMeals: 1
+          };
+        }
+      }
+      for (let i = 103; i <= 130; i++) {
+        const sglId = `SGL-${i}`;
+        registry[sglId] = {
+          name: `${sampleNames[i % sampleNames.length]} (Single ${i})`,
+          zone: ZONES[i % ZONES.length],
+          eligible: true,
+          category: "SINGLE",
+          maxMeals: 1
+        };
+      }
+      for (let i = 103; i <= 130; i++) {
+        const famId = `FAM-${i}`;
+        registry[famId] = {
+          name: `Family Unit ${i}`,
+          zone: ZONES[i % ZONES.length],
+          eligible: true,
+          category: "FAMILY",
+          maxMeals: 2 + (i % 5)
+        };
+      }
+      return registry;
+    })();
+
+    // Dummy NGO Monthly Survey Data (rotates eligibility across months)
+    const NGO_MONTHS = ["2026-10", "2026-11", "2026-12", "2027-01"];
+    const NGO_MONTH_LABELS = {
+      "2026-10": "Oct 2026",
+      "2026-11": "Nov 2026",
+      "2026-12": "Dec 2026",
+      "2027-01": "Jan 2027"
+    };
+
+    const NGO_CORE_IDS = [
+      "SGL-101", "SGL-102", "NEEDY-101", "NEEDY-102", "NEEDY-201",
+      "NEEDY-301", "NEEDY-999", "FAM-002", "FAM-101", "FAM-102",
+      "COM-201", "SGL-104", "SGL-105", "FAM-104", "FAM-105"
+    ];
+
+    function buildDefaultNgoRecords() {
+      const baseMap = {
+        "SGL-104": { name: "Deepak (Single)", zone: "Zone-04 (Ambattur)", category: "SINGLE", maxMeals: 1 },
+        "SGL-105": { name: "Eswari (Single)", zone: "Zone-06 (Teynampet)", category: "SINGLE", maxMeals: 1 },
+        "FAM-104": { name: "Ambattur Family Unit", zone: "Zone-04 (Ambattur)", category: "FAMILY", maxMeals: 3 },
+        "FAM-105": { name: "Porur Family Unit", zone: "Zone-17 (Porur)", category: "FAMILY", maxMeals: 4 }
+      };
+      const pattern = {
+        "SGL-101": [true, false, true, true],
+        "SGL-102": [true, true, false, true],
+        "NEEDY-101": [true, true, true, false],
+        "NEEDY-102": [false, true, true, false],
+        "NEEDY-201": [true, false, false, true],
+        "NEEDY-301": [true, true, false, false],
+        "NEEDY-999": [false, false, false, false],
+        "FAM-002": [true, true, false, true],
+        "FAM-101": [true, false, true, false],
+        "FAM-102": [false, true, true, true],
+        "COM-201": [true, true, true, true],
+        "SGL-104": [true, false, true, false],
+        "SGL-105": [false, true, false, true],
+        "FAM-104": [true, true, false, false],
+        "FAM-105": [false, false, true, true]
+      };
+
+      const monthsData = {};
+      NGO_MONTHS.forEach((m, mIdx) => {
+        monthsData[m] = NGO_CORE_IDS.map((id) => {
+          const reg = REGISTERED_NEEDY[id] || baseMap[id];
+          const elig = pattern[id][mIdx];
+          const prevElig = mIdx > 0 ? pattern[id][mIdx - 1] : elig;
+          let reason = elig ? "Verified low-income / active need" : "Temporary support / audit hold";
+          if (id === "NEEDY-999") reason = "Suspended / duplicate ID check";
+          else if (mIdx > 0 && prevElig !== elig) {
+            reason = elig ? "Re-qualified after monthly NGO review" : "Moved off eligibility (income/aid update)";
+          }
+          return {
+            id,
+            name: reg.name,
+            zone: reg.zone,
+            category: reg.category,
+            maxMeals: reg.maxMeals,
+            eligible: elig,
+            reason
+          };
+        });
+      });
+      return monthsData;
+    }
+
+    function safeParseStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    let ngoMonthsData = safeParseStorage("ap9_ngo_months", null) || buildDefaultNgoRecords();
+    let activeNgoMonth = localStorage.getItem("ap9_ngo_active_month") || "2026-12";
+
+    function syncRegisteredNeedyWithActiveMonth() {
+      const list = ngoMonthsData[activeNgoMonth] || [];
+      list.forEach((row) => {
+        if (!REGISTERED_NEEDY[row.id]) {
+          REGISTERED_NEEDY[row.id] = {
+            name: row.name,
+            zone: row.zone,
+            eligible: row.eligible,
+            category: row.category,
+            maxMeals: row.maxMeals
+          };
+        } else {
+          REGISTERED_NEEDY[row.id].eligible = row.eligible;
+          REGISTERED_NEEDY[row.id].maxMeals = row.maxMeals;
+        }
+      });
+    }
+
+    function saveNgoData() {
+      try {
+        localStorage.setItem("ap9_ngo_months", JSON.stringify(ngoMonthsData));
+        localStorage.setItem("ap9_ngo_active_month", activeNgoMonth);
+      } catch {}
+      syncRegisteredNeedyWithActiveMonth();
+    }
+
+    function changeNgoMonth(month) {
+      activeNgoMonth = month;
+      saveNgoData();
+      renderNgoTab();
+    }
+
+    function toggleNgoEligibility(id) {
+      const list = ngoMonthsData[activeNgoMonth] || [];
+      const row = list.find(r => r.id === id);
+      if (!row) return;
+      row.eligible = !row.eligible;
+      row.reason = row.eligible ? "Manually approved by NGO auditor" : "Manually marked ineligible by NGO auditor";
+      saveNgoData();
+      renderNgoTab();
+    }
+
+    function simulateNextMonthRotation() {
+      const idx = NGO_MONTHS.indexOf(activeNgoMonth);
+      const nextMonth = NGO_MONTHS[(idx + 1) % NGO_MONTHS.length];
+      const prevRows = ngoMonthsData[activeNgoMonth] || [];
+      const nextRows = ngoMonthsData[nextMonth] || [];
+      // Flip a subset of IDs to visibly demonstrate monthly change
+      nextRows.forEach((r, i) => {
+        if (r.id === "NEEDY-999") {
+          r.eligible = false;
+          r.reason = "Suspended / duplicate ID check";
+          return;
+        }
+        const prev = prevRows.find(p => p.id === r.id);
+        if (i % 3 === 0) {
+          r.eligible = prev ? !prev.eligible : !r.eligible;
+          r.reason = r.eligible ? "Rotated back to eligible (monthly survey)" : "Rotated to ineligible (monthly survey)";
+        }
+      });
+      activeNgoMonth = nextMonth;
+      saveNgoData();
+      document.getElementById("ngoMonthSelect").value = activeNgoMonth;
+      renderNgoTab();
+    }
+
+    function resetNgoDummyData() {
+      ngoMonthsData = buildDefaultNgoRecords();
+      activeNgoMonth = "2026-12";
+      saveNgoData();
+      document.getElementById("ngoMonthSelect").value = activeNgoMonth;
+      renderNgoTab();
+    }
+
+    function renderNgoTab() {
+      const monthSelect = document.getElementById("ngoMonthSelect");
+      if (monthSelect && !monthSelect.options.length) {
+        monthSelect.innerHTML = NGO_MONTHS.map(m => `<option value="${m}">${NGO_MONTH_LABELS[m]} (${m})</option>`).join("");
+      }
+      if (monthSelect) monthSelect.value = activeNgoMonth;
+
+      const mIdx = NGO_MONTHS.indexOf(activeNgoMonth);
+      const prevMonth = mIdx > 0 ? NGO_MONTHS[mIdx - 1] : null;
+      const prevMap = new Map((prevMonth ? ngoMonthsData[prevMonth] || [] : []).map(r => [r.id, r.eligible]));
+      const rows = ngoMonthsData[activeNgoMonth] || [];
+
+      const eligibleCount = rows.filter(r => r.eligible).length;
+      const ineligibleCount = rows.length - eligibleCount;
+      const changedCount = prevMonth ? rows.filter(r => prevMap.has(r.id) && prevMap.get(r.id) !== r.eligible).length : 0;
+
+      document.getElementById("ngoTableMonthLabel").textContent = NGO_MONTH_LABELS[activeNgoMonth] || activeNgoMonth;
+      document.getElementById("ngoSurveyMeta").textContent = prevMonth
+        ? `Comparing ${NGO_MONTH_LABELS[activeNgoMonth]} vs ${NGO_MONTH_LABELS[prevMonth]}`
+        : "Baseline survey month";
+
+      document.getElementById("ngoSummaryGrid").innerHTML = `
+        <div class="ngo-kpi"><div class="k-val">${rows.length}</div><div class="k-lbl">Audited IDs</div></div>
+        <div class="ngo-kpi"><div class="k-val" style="color:var(--green);">${eligibleCount}</div><div class="k-lbl">Eligible This Month</div></div>
+        <div class="ngo-kpi"><div class="k-val" style="color:var(--red);">${ineligibleCount}</div><div class="k-lbl">Ineligible This Month</div></div>
+        <div class="ngo-kpi"><div class="k-val" style="color:var(--accent-mid);">${changedCount}</div><div class="k-lbl">Flipped vs Prev Month</div></div>
+      `;
+
+      // SVG Survey Bar Graph across months
+      const maxVal = Math.max(1, ...NGO_MONTHS.map(m => (ngoMonthsData[m] || []).length));
+      const barW = 46;
+      const gap = 36;
+      const chartH = 155;
+      const svgW = NGO_MONTHS.length * (barW * 2 + gap) + 50;
+
+      const barsSvg = NGO_MONTHS.map((m, i) => {
+        const mRows = ngoMonthsData[m] || [];
+        const elig = mRows.filter(r => r.eligible).length;
+        const inelig = mRows.length - elig;
+        const prevM = i > 0 ? NGO_MONTHS[i - 1] : null;
+        const prevMMap = new Map((prevM ? ngoMonthsData[prevM] || [] : []).map(r => [r.id, r.eligible]));
+        const flips = prevM ? mRows.filter(r => prevMMap.has(r.id) && prevMMap.get(r.id) !== r.eligible).length : 0;
+
+        const x0 = 32 + i * (barW * 2 + gap);
+        const hE = Math.round((elig / maxVal) * 110);
+        const hI = Math.round((inelig / maxVal) * 110);
+        const isActive = m === activeNgoMonth;
+
+        return `
+          ${isActive ? `<rect x="${x0 - 8}" y="8" width="${barW * 2 + 18}" height="${chartH + 22}" rx="10" fill="rgba(234,88,12,0.09)" stroke="#fb923c" stroke-width="1.2" />` : ""}
+          <rect x="${x0}" y="${chartH - hE}" width="${barW - 4}" height="${hE}" rx="6" fill="#15803d" />
+          <text x="${x0 + (barW - 4) / 2}" y="${chartH - hE - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">${elig}</text>
+          <rect x="${x0 + barW}" y="${chartH - hI}" width="${barW - 4}" height="${hI}" rx="6" fill="#b91c1c" />
+          <text x="${x0 + barW + (barW - 4) / 2}" y="${chartH - hI - 5}" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">${inelig}</text>
+          <circle cx="${x0 + barW - 2}" cy="22" r="9" fill="#ea580c" />
+          <text x="${x0 + barW - 2}" y="26" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${flips}</text>
+          <text x="${x0 + barW - 2}" y="${chartH + 18}" text-anchor="middle" font-size="12" font-weight="700" fill="#1c1917">${NGO_MONTH_LABELS[m]}</text>
+        `;
+      }).join("");
+
+      document.getElementById("ngoChartContainer").innerHTML = `
+        <svg viewBox="0 0 ${svgW} ${chartH + 34}" style="width:100%;max-height:235px;display:block;" role="img" aria-label="Monthly NGO Eligibility Survey Graph">
+          <line x1="20" y1="${chartH}" x2="${svgW - 12}" y2="${chartH}" stroke="#d6d0c8" stroke-width="1.5" />
+          ${barsSvg}
+        </svg>
+      `;
+
+      const filter = document.getElementById("ngoFilterSelect").value;
+      const search = (document.getElementById("ngoSearchInput").value || "").trim().toLowerCase();
+
+      const filtered = rows.filter((r) => {
+        const prevElig = prevMap.has(r.id) ? prevMap.get(r.id) : r.eligible;
+        const changed = prevMonth ? prevElig !== r.eligible : false;
+        if (filter === "ELIGIBLE" && !r.eligible) return false;
+        if (filter === "INELIGIBLE" && r.eligible) return false;
+        if (filter === "CHANGED" && !changed) return false;
+        if (search && !r.id.toLowerCase().includes(search) && !r.name.toLowerCase().includes(search) && !r.zone.toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      document.getElementById("ngoTableBody").innerHTML = filtered.length ? filtered.map((r) => {
+        const prevElig = prevMap.has(r.id) ? prevMap.get(r.id) : r.eligible;
+        const changed = prevMonth ? prevElig !== r.eligible : false;
+        const shiftHtml = !prevMonth
+          ? `<span class="shift-tag">BASE</span>`
+          : !changed
+            ? `<span class="shift-tag">SAME</span>`
+            : r.eligible
+              ? `<span class="shift-tag gain">INELIGIBLE → ELIGIBLE</span>`
+              : `<span class="shift-tag drop">ELIGIBLE → INELIGIBLE</span>`;
+
+        return `
+          <tr>
+            <td><code>${escapeHtml(r.id)}</code></td>
+            <td><b>${escapeHtml(r.name)}</b></td>
+            <td>${escapeHtml(r.category)} (${escapeHtml(r.maxMeals)}m)</td>
+            <td>${escapeHtml(r.zone)}</td>
+            <td>${shiftHtml}</td>
+            <td><span class="badge ${r.eligible ? "open" : "ineligible"}">${r.eligible ? "ELIGIBLE" : "INELIGIBLE"}</span></td>
+            <td>${escapeHtml(r.reason)}</td>
+            <td><button class="btn ghost sm" type="button" onclick="toggleNgoEligibility('${escapeHtml(r.id)}')">Toggle</button></td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--muted);">No matching records for this filter.</td></tr>`;
+    }
+
+    const BASE_REGISTERED_COUNT = Object.keys(REGISTERED_NEEDY).length;
+    const MIN_LIVE_HEADCOUNT = 104;
+    let liveHeadcountDelta = 0;
+    let lastHeadcountStep = 0;
+
+    function getLiveHeadcount() {
+      return Math.max(MIN_LIVE_HEADCOUNT, BASE_REGISTERED_COUNT + liveHeadcountDelta);
+    }
+
+    function stepHeadcountPulse() {
+      if (document.hidden) return;
+      const step = Math.floor(Math.random() * 8) - 3;
+      const nextDelta = Math.max(
+        MIN_LIVE_HEADCOUNT - BASE_REGISTERED_COUNT,
+        Math.min(48, liveHeadcountDelta + step)
+      );
+      lastHeadcountStep = nextDelta - liveHeadcountDelta;
+      liveHeadcountDelta = nextDelta;
+      renderHeadcountBadge(true);
+    }
+
+    function renderHeadcountBadge(animate = false) {
+      const countEl = document.getElementById("registeredCount");
+      const deltaEl = document.getElementById("headcountDelta");
+      const badgeEl = document.getElementById("headcountBadge");
+      if (countEl) countEl.textContent = String(getLiveHeadcount());
+      if (deltaEl) {
+        deltaEl.classList.remove("up", "down");
+        if (lastHeadcountStep > 0) {
+          deltaEl.textContent = `+${lastHeadcountStep}`;
+          deltaEl.classList.add("up");
+        } else if (lastHeadcountStep < 0) {
+          deltaEl.textContent = `${lastHeadcountStep}`;
+          deltaEl.classList.add("down");
+        } else {
+          deltaEl.textContent = "LIVE";
+        }
+      }
+      if (animate && badgeEl) {
+        badgeEl.classList.remove("pulse");
+        void badgeEl.offsetWidth;
+        badgeEl.classList.add("pulse");
+      }
+    }
+
+    const AUTHORIZED_VOLUNTEERS = [
+      { id: "VOL-101", name: "Arun", zones: ["Zone-13 (Thiruvottiyur)", "Zone-14 (Madhavaram)", "Zone-16 (Tondiarpet)"] },
+      { id: "VOL-102", name: "Priya", zones: ["Zone-13 (Thiruvottiyur)", "Zone-15 (Royapuram)", "Zone-01 (Central / Egmore)"] },
+      { id: "VOL-103", name: "Karthik", zones: ["Zone-03 (Tiruninravur)", "Zone-02 (Avadi)", "Zone-04 (Ambattur)"] },
+      { id: "VOL-104", name: "Meena", zones: ["Zone-05 (Anna Nagar)", "Zone-07 (Kodambakkam)", "Zone-09 (Alandur)"] },
+      { id: "VOL-105", name: "Suresh", zones: ["Zone-01 (Central / Egmore)", "Zone-06 (Teynampet)", "Zone-10 (Adyar)"] },
+      { id: "VOL-106", name: "Divya", zones: ["Zone-08 (Valasaravakkam)", "Zone-17 (Porur)", "Zone-07 (Kodambakkam)"] },
+      { id: "VOL-107", name: "Vikram", zones: ["Zone-11 (Perungudi)", "Zone-12 (Sholinganallur)", "Zone-10 (Adyar)"] },
+      { id: "VOL-108", name: "Ananya", zones: ["Zone-18 (Tambaram / Pallavaram)", "Zone-09 (Alandur)", "Zone-17 (Porur)"] },
+      { id: "VOL-109", name: "Ramesh", zones: ["Zone-02 (Avadi)", "Zone-04 (Ambattur)", "Zone-05 (Anna Nagar)"] },
+      { id: "VOL-110", name: "Kavya", zones: ["Zone-14 (Madhavaram)", "Zone-15 (Royapuram)", "Zone-16 (Tondiarpet)"] },
+      { id: "VOL-111", name: "Naveen", zones: ["Zone-06 (Teynampet)", "Zone-08 (Valasaravakkam)", "Zone-11 (Perungudi)"] },
+      { id: "VOL-112", name: "Lakshmi", zones: ["Zone-12 (Sholinganallur)", "Zone-18 (Tambaram / Pallavaram)", "Zone-03 (Tiruninravur)"] }
+    ];
+
+    const AREA_ALIASES = {
+      "vengal": "Zone-03 (Tiruninravur)",
+      "poonamallee": "Zone-08 (Valasaravakkam)",
+      "guindy": "Zone-09 (Alandur)",
+      "chromepet": "Zone-18 (Tambaram / Pallavaram)"
+    };
+
+    const ADJACENT = {
+      "Zone-01 (Central / Egmore)": ["Zone-05 (Anna Nagar)", "Zone-06 (Teynampet)", "Zone-15 (Royapuram)", "Zone-16 (Tondiarpet)"],
+      "Zone-02 (Avadi)": ["Zone-03 (Tiruninravur)", "Zone-04 (Ambattur)"],
+      "Zone-03 (Tiruninravur)": ["Zone-02 (Avadi)", "Zone-04 (Ambattur)"],
+      "Zone-04 (Ambattur)": ["Zone-02 (Avadi)", "Zone-05 (Anna Nagar)", "Zone-14 (Madhavaram)"],
+      "Zone-05 (Anna Nagar)": ["Zone-01 (Central / Egmore)", "Zone-04 (Ambattur)", "Zone-07 (Kodambakkam)"],
+      "Zone-06 (Teynampet)": ["Zone-01 (Central / Egmore)", "Zone-07 (Kodambakkam)", "Zone-10 (Adyar)"],
+      "Zone-07 (Kodambakkam)": ["Zone-05 (Anna Nagar)", "Zone-06 (Teynampet)", "Zone-08 (Valasaravakkam)"],
+      "Zone-08 (Valasaravakkam)": ["Zone-07 (Kodambakkam)", "Zone-09 (Alandur)", "Zone-17 (Porur)"],
+      "Zone-09 (Alandur)": ["Zone-08 (Valasaravakkam)", "Zone-10 (Adyar)", "Zone-18 (Tambaram / Pallavaram)"],
+      "Zone-10 (Adyar)": ["Zone-06 (Teynampet)", "Zone-09 (Alandur)", "Zone-11 (Perungudi)"],
+      "Zone-11 (Perungudi)": ["Zone-10 (Adyar)", "Zone-12 (Sholinganallur)"],
+      "Zone-12 (Sholinganallur)": ["Zone-11 (Perungudi)", "Zone-18 (Tambaram / Pallavaram)"],
+      "Zone-13 (Thiruvottiyur)": ["Zone-14 (Madhavaram)", "Zone-16 (Tondiarpet)"],
+      "Zone-14 (Madhavaram)": ["Zone-04 (Ambattur)", "Zone-13 (Thiruvottiyur)", "Zone-15 (Royapuram)"],
+      "Zone-15 (Royapuram)": ["Zone-01 (Central / Egmore)", "Zone-14 (Madhavaram)", "Zone-16 (Tondiarpet)"],
+      "Zone-16 (Tondiarpet)": ["Zone-01 (Central / Egmore)", "Zone-13 (Thiruvottiyur)", "Zone-15 (Royapuram)"],
+      "Zone-17 (Porur)": ["Zone-08 (Valasaravakkam)", "Zone-09 (Alandur)", "Zone-18 (Tambaram / Pallavaram)"],
+      "Zone-18 (Tambaram / Pallavaram)": ["Zone-09 (Alandur)", "Zone-12 (Sholinganallur)", "Zone-17 (Porur)"]
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeRegId(value) {
+      const compact = String(value ?? "").trim().toUpperCase().replace(/[\s_]+/g, "-");
+      const numOnly = compact.match(/^(\d{3})$/);
+      return numOnly ? `SGL-${numOnly[1]}` : compact;
+    }
+
+    function getCategoryLabel(needy) {
+      if (needy?.category === "COMMUNITY") return "Community Cluster";
+      if (needy?.category === "FAMILY") return `Family (${needy.maxMeals} members)`;
+      return "Single Person (1 meal)";
+    }
+
+    let batches = safeParseStorage("ap9_batches", []);
+    let requests = safeParseStorage("ap9_requests", []);
+    let activeRiderId = localStorage.getItem("ap9_active_rider") || AUTHORIZED_VOLUNTEERS[0].id;
+    let verifiedNeedy = null;
+    let greetedIntake = false;
+    let feedback = {};
+
+    function initZonesAndRiders() {
+      document.getElementById("eZone").innerHTML = ZONES.map(z => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`).join("");
+      document.getElementById("activeRiderSelect").innerHTML = AUTHORIZED_VOLUNTEERS
+        .map(v => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.name)} (${escapeHtml(v.id)})</option>`).join("");
+      document.getElementById("activeRiderSelect").value = activeRiderId;
+      syncRegisteredNeedyWithActiveMonth();
+    }
+
+    function changeActiveRider(id) {
+      activeRiderId = id;
+      try { localStorage.setItem("ap9_active_rider", id); } catch {}
+      render();
+    }
+
+    function getActiveRider() {
+      return AUTHORIZED_VOLUNTEERS.find(v => v.id === activeRiderId) || AUTHORIZED_VOLUNTEERS[0];
+    }
+
+    function getEligibleVolunteers(zone) {
+      const near = ADJACENT[zone] || [];
+      return AUTHORIZED_VOLUNTEERS.filter(v =>
+        v.zones.some(z => z === zone || near.includes(z))
+      );
+    }
+
+    function save() {
+      try {
+        localStorage.setItem("ap9_batches", JSON.stringify(batches));
+        localStorage.setItem("ap9_requests", JSON.stringify(requests));
+      } catch {}
+      render();
+    }
+
+    function openTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+      if (id === "intake" && !verifiedNeedy && !greetedIntake) {
+        greetedIntake = true;
+        speak("Welcome to Pasi Ara. Please tell your registration number.");
+      }
+      render();
+    }
+
+    function speak(text) {
+      const el = document.getElementById("voiceText");
+      if (el) el.innerText = text;
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "en-IN";
+          window.speechSynthesis.speak(u);
+        } catch {}
+      }
+    }
+
+    function randOtp5() {
+      return String(Math.floor(10000 + Math.random() * 90000));
+    }
+
+    function randOtp4() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function useSampleId(id) {
+      const input = document.getElementById("regInput");
+      if (!input) return;
+      input.value = id;
+      input.focus();
+      verifyRegistration();
+    }
+
+    function verifyRegistration() {
+      const input = document.getElementById("regInput");
+      const raw = normalizeRegId(input ? input.value : "");
+      if (input && raw) input.value = raw;
+
+      const statusEl = document.getElementById("regStatus");
+      const micBtn = document.getElementById("micBtn");
+      const manualInput = document.getElementById("manualReqInput");
+      const manualBtn = document.getElementById("manualReqBtn");
+
+      if (!raw) {
+        verifiedNeedy = null;
+        statusEl.className = "status-err";
+        statusEl.textContent = "Please enter your registration number.";
+        speak("Please tell your registration number.");
+        return;
+      }
+
+      const record = REGISTERED_NEEDY[raw];
+      if (!record) {
+        verifiedNeedy = null;
+        micBtn.disabled = true;
+        manualInput.disabled = true;
+        manualBtn.disabled = true;
+        statusEl.className = "status-err";
+        statusEl.textContent = `Registration ID "${raw}" not found. Try SGL-101, FAM-002, FAM-101, COM-201, or NEEDY-999.`;
+        speak(`Sorry, registration ID ${raw} is not registered. Please check and try again.`);
+        return;
+      }
+
+      if (!record.eligible) {
+        verifiedNeedy = null;
+        micBtn.disabled = true;
+        manualInput.disabled = true;
+        manualBtn.disabled = true;
+        statusEl.className = "status-err";
+        statusEl.textContent = `Registration ID "${raw}" is currently ineligible for ${NGO_MONTH_LABELS[activeNgoMonth] || activeNgoMonth} (NGO audit).`;
+        speak(`Registration ID ${raw} is not eligible for food requests this month.`);
+        return;
+      }
+
+      verifiedNeedy = { id: raw, ...record };
+      micBtn.disabled = false;
+      manualInput.disabled = false;
+      manualBtn.disabled = false;
+      const isSingle = record.category === "SINGLE";
+      micBtn.textContent = isSingle
+        ? "Tap & Speak Meal Request (1 Meal Single Limit)"
+        : `Tap & Speak ${record.category === "FAMILY" ? "Family" : "Community"} Request (Up to ${record.maxMeals} Meals)`;
+      statusEl.className = "status-verified";
+      statusEl.textContent = `Verified (${NGO_MONTH_LABELS[activeNgoMonth]}): ${record.name} (${raw}) · ${getCategoryLabel(record)} · Zone: ${record.zone}`;
+      speak(
+        isSingle
+          ? "Single person registration verified. One meal is allowed. Please tell your zone."
+          : `${record.category === "FAMILY" ? "Family" : "Community"} registration verified. Up to ${record.maxMeals} meals allowed. Please tell your zone.`
+      );
+      render();
+    }
+
+    function listenRegVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return speak("Use Google Chrome or Edge for microphone input, or type your registration ID.");
+      try {
+        const rec = new SR();
+        rec.lang = "en-IN";
+        rec.onresult = (e) => {
+          const spoken = e.results[0][0].transcript.trim().toUpperCase().replace(/\s+/g, "-");
+          const match = spoken.match(/(?:SGL|NEEDY|FAM|COM)-\d+/) || spoken.match(/\b\d+\b/);
+          const normalized = match
+            ? (match[0].includes("-") ? match[0] : `SGL-${match[0]}`)
+            : spoken;
+          document.getElementById("regInput").value = normalized;
+          verifyRegistration();
+        };
+        rec.start();
+      } catch {
+        speak("Microphone could not be started. Please type your registration ID.");
+      }
+    }
+
+    function resolveZone(spoken) {
+      const low = spoken.toLowerCase();
+      const numMatch = low.match(/\bzone[\s-]*0?([1-9]|1[0-8])\b/);
+      if (numMatch) {
+        const prefix = `Zone-${numMatch[1].padStart(2, "0")}`;
+        const hit = ZONES.find(z => z.startsWith(prefix));
+        if (hit) return hit;
+      }
+      for (const [alias, zone] of Object.entries(AREA_ALIASES)) {
+        if (low.includes(alias)) return zone;
+      }
+      return ZONES.find(z =>
+        z.replace(/zone-\d+\s*\(|\)/gi, "").toLowerCase().split("/").some(p => low.includes(p.trim()))
+      ) || verifiedNeedy?.zone || "Zone-13 (Thiruvottiyur)";
+    }
+
+    function resolveAllowedMeals(spoken, needy) {
+      if (!needy || needy.category === "SINGLE") {
+        return { meals: 1, cappedFrom: null };
+      }
+      const maxCap = Math.max(1, Number(needy.maxMeals) || 1);
+      const cleaned = spoken
+        .toLowerCase()
+        .replace(/\bzone[\s-]*0?(1[0-8]|[1-9])\b/g, " ")
+        .replace(/\b(meals?|plates?|packs?|need|we|family|community|members?)\b/g, " ");
+      const m = cleaned.match(/\b\d+\b/);
+      const requested = m ? Math.max(1, parseInt(m[0], 10)) : maxCap;
+      if (requested > maxCap) {
+        return { meals: maxCap, cappedFrom: requested };
+      }
+      return { meals: requested, cappedFrom: null };
+    }
+
+    function submitManualRequest() {
+      const el = document.getElementById("manualReqInput");
+      if (!el) return;
+      submitRequestText(el.value);
+      el.value = "";
+    }
+
+    function submitRequestText(spoken) {
+      if (!verifiedNeedy || !verifiedNeedy.eligible) {
+        speak("Please verify your registration number first.");
+        return;
+      }
+      const trimmed = (spoken || "").trim();
+      if (!trimmed) return;
+      const zone = resolveZone(trimmed);
+      const { meals, cappedFrom } = resolveAllowedMeals(trimmed, verifiedNeedy);
+      const deliveryOtp = randOtp5();
+
+      requests.push({
+        id: Date.now(),
+        regId: verifiedNeedy.id,
+        recipientName: verifiedNeedy.name,
+        category: verifiedNeedy.category || "SINGLE",
+        isCommunity: verifiedNeedy.category !== "SINGLE",
+        zone,
+        address: `${verifiedNeedy.id}: ${trimmed}`,
+        meals,
+        deliveryOtp,
+        status: "WAITING"
+      });
+      save();
+
+      const receipt = document.getElementById("needyOtpReceipt");
+      receipt.style.display = "block";
+      const limitNote = verifiedNeedy.category === "SINGLE"
+        ? "Single-person cap: 1 meal"
+        : cappedFrom
+          ? `Capped from ${cappedFrom} to registered ${verifiedNeedy.category.toLowerCase()} limit (${meals} meals)`
+          : `${getCategoryLabel(verifiedNeedy)} allocation: ${meals} meals`;
+      receipt.textContent = `Registration ${verifiedNeedy.id} Verified (${limitNote}) · Delivery OTP: ${deliveryOtp}`;
+
+      const policySpoken = verifiedNeedy.category === "SINGLE"
+        ? "Single-person IDs are limited to 1 meal to prevent hoarding."
+        : cappedFrom
+          ? `Requested ${cappedFrom}, capped to your registered limit of ${meals} meals.`
+          : `${meals} meals logged under your registration.`;
+
+      speak(`${policySpoken} Your message is delivered to the association. Your OTP is ${deliveryOtp.split("").join(" ")}.`);
+    }
+
+    function listenVoice() {
+      if (!verifiedNeedy || !verifiedNeedy.eligible) {
+        speak("Please verify your registration number first.");
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return speak("Use Google Chrome or Edge for microphone input, or type your request above.");
+      const btn = document.getElementById("micBtn");
+      try {
+        const rec = new SR();
+        rec.lang = "en-IN";
+        btn.textContent = "Listening... Speak your zone";
+        rec.onresult = (e) => {
+          const spoken = e.results[0][0].transcript.trim();
+          submitRequestText(spoken);
+          const isSingle = verifiedNeedy.category === "SINGLE";
+          btn.textContent = isSingle
+            ? "Tap & Speak Meal Request (1 Meal Single Limit)"
+            : `Tap & Speak ${verifiedNeedy.category === "FAMILY" ? "Family" : "Community"} Request (Up to ${verifiedNeedy.maxMeals} Meals)`;
+        };
+        rec.onerror = () => {
+          speak("Could not hear your request clearly. Please tap and try again.");
+          const isSingle = verifiedNeedy.category === "SINGLE";
+          btn.textContent = isSingle
+            ? "Tap & Speak Meal Request (1 Meal Single Limit)"
+            : `Tap & Speak ${verifiedNeedy.category === "FAMILY" ? "Family" : "Community"} Request (Up to ${verifiedNeedy.maxMeals} Meals)`;
+        };
+        rec.start();
+      } catch {
+        btn.textContent = "Tap & Speak Meal Request";
+        speak("Microphone could not be started. Please use the text box.");
+      }
+    }
+
+    function findMatchesForBatch(batch) {
+      const near = ADJACENT[batch.zone] || [];
+      return requests.filter(r =>
+        r.status === "WAITING" && (r.zone === batch.zone || near.includes(r.zone))
+      );
+    }
+
+    function postBatch() {
+      const hallName = (document.getElementById("eHallName").value || "").trim();
+      const contact = (document.getElementById("eContact").value || "").trim();
+      const address = (document.getElementById("eAddress").value || "").trim();
+      const zone = document.getElementById("eZone").value;
+      const meals = parseInt(document.getElementById("eMeals").value || "0", 10);
+      const expiry = parseInt(document.getElementById("eExpiry").value || "2", 10);
+
+      if (!hallName) return alert("Enter the function hall / venue name.");
+      if (!contact) return alert("Enter a contact number.");
+      if (!address) return alert("Enter the function hall address.");
+      if (!meals || meals < 1) return alert("Enter meal packs available.");
+
+      const id = Date.now();
+      batches.push({
+        id,
+        relayCode: `RELAY-${String(id).slice(-4)}`,
+        hallName,
+        contact,
+        address,
+        zone,
+        meals,
+        expiry: Number.isFinite(expiry) && expiry > 0 ? expiry : 2,
+        pickupOtp: randOtp4(),
+        pickupOtpSentToManager: false,
+        riderSubmittedPickupOtp: "",
+        pickupVerified: false,
+        deliveryOtp: null,
+        deliveredAt: null,
+        relayMessages: [],
+        declinedRiderIds: [],
+        templeFallback: expiry <= 1,
+        status: "UNMATCHED",
+        matchedRequestId: null,
+        claimedBy: null,
+        claimedByName: null
+      });
+      document.getElementById("eHallName").value = "";
+      document.getElementById("eContact").value = "";
+      document.getElementById("eAddress").value = "";
+      document.getElementById("eMeals").value = "";
+      save();
+    }
+
+    function dispatchSelectedMatch(batchId) {
+      const b = batches.find(x => x.id === batchId);
+      const select = document.getElementById(`match-req-${batchId}`);
+      const reqId = select ? Number(select.value) : null;
+      const r = requests.find(x => x.id === reqId);
+      if (!b || !r) return alert("Select a waiting needy request first.");
+      b.status = "DISPATCHED";
+      b.matchedRequestId = r.id;
+      b.deliveryOtp = r.deliveryOtp;
+      r.status = "MATCHED & DISPATCHED";
+      save();
+    }
+
+    function dispatchTempleFallback(batchId) {
+      const b = batches.find(x => x.id === batchId);
+      if (!b) return;
+      b.status = "DISPATCHED";
+      b.deliveryOtp = randOtp5();
+      save();
+    }
+
+    function removeBatch(id) {
+      batches = batches.filter(b => b.id !== id);
+      delete feedback[id];
+      save();
+    }
+
+    function acceptBatch(id) {
+      const rider = getActiveRider();
+      const b = batches.find(x => x.id === id);
+      if (!b) return;
+      const eligible = getEligibleVolunteers(b.zone).some(v => v.id === rider.id);
+      if (!eligible) {
+        feedback[id] = { ok: false, msg: `Unauthorized: ${rider.name} is not assigned to ${b.zone} or adjacent zones.` };
+        render();
+        return;
+      }
+      if (b.claimedBy) {
+        feedback[id] = { ok: false, msg: `Atomic lock: Already claimed by ${b.claimedByName}.` };
+        render();
+        return;
+      }
+      b.claimedBy = rider.id;
+      b.claimedByName = `${rider.name} (${rider.id})`;
+      b.pickupOtpSentToManager = true;
+      b.status = "CLAIMED";
+      feedback[id] = {
+        ok: true,
+        msg: `Accepted! Your Pickup OTP is ${b.pickupOtp}. This OTP has also been sent to the Event Manager (${b.relayCode}).`
+      };
+      save();
+    }
+
+    function markUnavailable(id) {
+      const rider = getActiveRider();
+      const b = batches.find(x => x.id === id);
+      if (!b || b.claimedBy) return;
+      if (!b.declinedRiderIds.includes(rider.id)) {
+        b.declinedRiderIds.push(rider.id);
+      }
+      const remaining = getEligibleVolunteers(b.zone).filter(v => !b.declinedRiderIds.includes(v.id));
+      feedback[id] = remaining.length
+        ? { ok: false, msg: `${rider.name} marked Unavailable. Routed to next eligible members: ${remaining.map(v => v.name).join(", ")}.` }
+        : { ok: false, msg: `All authorized members in ${b.zone} are unavailable. Association should escalate / Temple Kitchen.` };
+      save();
+    }
+
+    function sendRelayNote(id) {
+      const b = batches.find(x => x.id === id);
+      const input = document.getElementById(`relay-${id}`);
+      if (!b || !input) return;
+      const note = (input.value || "").trim();
+      if (!note) {
+        feedback[id] = { ok: false, msg: "Type a relay check-in message first." };
+        render();
+        return;
+      }
+      b.relayMessages.push({
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        note
+      });
+      input.value = "";
+      feedback[id] = { ok: true, msg: `Relay note sent to ${b.relayCode}: "${note}"` };
+      save();
+    }
+
+    function managerVerifyAndHandover(id) {
+      const b = batches.find(x => x.id === id);
+      const input = document.getElementById(`event-pickup-${id}`);
+      if (!b || !b.claimedBy) return alert("Wait for an authorized volunteer to accept this batch.");
+      const typedOtp = (input ? input.value : b.riderSubmittedPickupOtp || "").trim();
+      b.riderSubmittedPickupOtp = typedOtp;
+      if (!typedOtp) {
+        feedback[id] = { ok: false, msg: "Enter the volunteer's 4-digit Pickup OTP first." };
+        render();
+        return;
+      }
+      if (typedOtp !== b.pickupOtp) {
+        feedback[id] = { ok: false, msg: "OTP mismatch! Do NOT hand over food yet." };
+        render();
+        return;
+      }
+      b.pickupVerified = true;
+      feedback[id] = { ok: true, msg: `Pickup OTP matched (${typedOtp})! Food handed over to ${b.claimedByName}.` };
+      save();
+    }
+
+    function verifyDeliveryOtp(id) {
+      const b = batches.find(x => x.id === id);
+      const input = document.getElementById(`deliv-otp-${id}`);
+      if (!b || !input) return;
+      if (!b.pickupVerified) return alert("Event Manager must verify the Pickup OTP and hand over food first.");
+      const val = (input.value || "").trim();
+      if (val !== b.deliveryOtp) {
+        feedback[id] = { ok: false, msg: "Delivery OTP mismatch! Do not hand over food to unverified recipient." };
+        render();
+        return;
+      }
+      b.status = "DELIVERED";
+      b.deliveredAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      if (b.matchedRequestId) {
+        const req = requests.find(r => r.id === b.matchedRequestId);
+        if (req) req.status = "DELIVERED";
+      }
+      feedback[id] = { ok: true, msg: "Food delivered to needy people! Confirmation sent to both Needy Intake & Delivery tabs." };
+      save();
+    }
+
+    function seedDemo() {
+      batches = [
+        {
+          id: 1, relayCode: "RELAY-1001",
+          hallName: "Sri Karpagambal Kalyana Mandapam", contact: "+91 98401 55110", address: "18 Harbour Rd, Thiruvottiyur",
+          zone: "Zone-13 (Thiruvottiyur)", meals: 40, expiry: 3,
+          pickupOtp: "5291", pickupOtpSentToManager: false, riderSubmittedPickupOtp: "", pickupVerified: false,
+          deliveryOtp: "80953", deliveredAt: null, relayMessages: [], declinedRiderIds: [], templeFallback: false,
+          status: "UNMATCHED", matchedRequestId: null, claimedBy: null, claimedByName: null
+        },
+        {
+          id: 2, relayCode: "RELAY-1002",
+          hallName: "Annai Mahal", contact: "+91 94440 22890", address: "2nd Avenue, Anna Nagar",
+          zone: "Zone-05 (Anna Nagar)", meals: 20, expiry: 1,
+          pickupOtp: "8416", pickupOtpSentToManager: false, riderSubmittedPickupOtp: "", pickupVerified: false,
+          deliveryOtp: null, deliveredAt: null, relayMessages: [], declinedRiderIds: [], templeFallback: true,
+          status: "UNMATCHED", matchedRequestId: null, claimedBy: null, claimedByName: null
+        }
+      ];
+      requests = [
+        { id: 3, regId: "SGL-101", recipientName: "Karthik (Single)", category: "SINGLE", isCommunity: false, zone: "Zone-13 (Thiruvottiyur)", address: "SGL-101: zone 13 (single 1-meal)", meals: 1, deliveryOtp: "80953", status: "WAITING" },
+        { id: 4, regId: "FAM-002", recipientName: "Rajan 2-Member Family", category: "FAMILY", isCommunity: true, zone: "Zone-13 (Thiruvottiyur)", address: "FAM-002: Thiruvottiyur (2 members)", meals: 2, deliveryOtp: "41920", status: "WAITING" }
+      ];
+      feedback = {};
+      save();
+    }
+
+    function clearAll() {
+      batches = [];
+      requests = [];
+      feedback = {};
+      save();
+    }
+
+    function badgeClass(b) {
+      if (b.status === "DELIVERED") return "delivered";
+      if (b.status === "CLAIMED") return "claimed";
+      if (b.status === "DISPATCHED") return "open";
+      if (b.templeFallback) return "temple";
+      return "unmatched";
+    }
+
+    function renderAlerts() {
+      const z = document.getElementById("eZone").value;
+      const near = ADJACENT[z] || [];
+      const hits = requests.filter(r => r.status === "WAITING" && (r.zone === z || near.includes(r.zone)));
+      const reqBadge = document.getElementById("reqBadge");
+      const waitingCount = requests.filter(r => r.status === "WAITING").length;
+      reqBadge.style.display = waitingCount ? "inline-block" : "none";
+      reqBadge.textContent = waitingCount;
+      document.getElementById("nearbyAlerts").innerHTML = hits.length
+        ? `<ul>${hits.map(h => `<li><b>${h.zone === z ? "Same Zone" : "Nearby"}:</b> "${escapeHtml(h.address)}" (${escapeHtml(h.meals)} meals)</li>`).join("")}</ul>`
+        : `No waiting requests in <b>${escapeHtml(z)}</b> or nearby zones.`;
+    }
+
+    function renderNeedyDeliveryFeed() {
+      const feedEl = document.getElementById("needyDeliveryFeed");
+      if (!feedEl) return;
+      const deliveredBatches = batches.filter(b => b.status === "DELIVERED");
+      const relevant = verifiedNeedy
+        ? deliveredBatches.filter(b => {
+            const req = requests.find(r => r.id === b.matchedRequestId);
+            return req?.regId === verifiedNeedy.id || b.zone === verifiedNeedy.zone;
+          })
+        : deliveredBatches;
+
+      feedEl.innerHTML = relevant.length ? relevant.map(b => `
+        <div class="delivery-banner">
+          Food Delivered! ${escapeHtml(b.meals)} meals in ${escapeHtml(b.zone)} from ${escapeHtml(b.hallName || "Event")} were delivered by ${escapeHtml(b.claimedByName || "Authorized Volunteer")} (${escapeHtml(b.deliveredAt || "Verified")}).
+        </div>
+      `).join("") : "";
+    }
+
+    function render() {
+      renderHeadcountBadge(false);
+      renderNgoTab();
+
+      const rider = getActiveRider();
+      document.getElementById("activeRiderMeta").textContent = `Zones: ${rider.zones.join(", ")}`;
+
+      const dispatchedBatches = batches.filter(b => ["DISPATCHED", "CLAIMED", "DELIVERED"].includes(b.status));
+      const matchableCount = batches.filter(b => b.status === "UNMATCHED" && findMatchesForBatch(b).length > 0).length;
+      const deliveryOpenCount = batches.filter(b => ["DISPATCHED", "CLAIMED"].includes(b.status)).length;
+
+      document.getElementById("mPosted").textContent = batches.reduce((a, b) => a + (Number(b.meals) || 0), 0);
+      document.getElementById("mDelivered").textContent = batches.filter(b => b.status === "DELIVERED").reduce((a, b) => a + (Number(b.meals) || 0), 0);
+      document.getElementById("mRequests").textContent = requests.filter(r => r.status === "WAITING").length;
+      document.getElementById("mDispatched").textContent = dispatchedBatches.length;
+
+      const matchBadge = document.getElementById("matchBadge");
+      matchBadge.style.display = matchableCount ? "inline-block" : "none";
+      matchBadge.textContent = matchableCount;
+
+      const delivBadge = document.getElementById("delivBadge");
+      delivBadge.style.display = deliveryOpenCount ? "inline-block" : "none";
+      delivBadge.textContent = deliveryOpenCount;
+
+      renderAlerts();
+      renderNeedyDeliveryFeed();
+
+      // Association
+      const waitingRequests = requests.filter(r => r.status === "WAITING");
+      document.getElementById("assocBatches").innerHTML = batches.length ? batches.map(b => {
+        const nearbyMatches = findMatchesForBatch(b);
+        const candidates = nearbyMatches.length ? nearbyMatches : waitingRequests;
+        const eligible = getEligibleVolunteers(b.zone);
+        const rosterHtml = eligible.map(v => {
+          const state = b.claimedBy === v.id ? "ASSIGNED" : b.declinedRiderIds.includes(v.id) ? "UNAVAILABLE" : "AVAILABLE";
+          const cls = state === "ASSIGNED" ? "assigned" : state === "UNAVAILABLE" ? "declined" : "";
+          return `<span class="roster-chip ${cls}">${escapeHtml(v.name)} (${escapeHtml(v.id)}) · ${state}</span>`;
+        }).join("");
+
+        const matchControls = b.status === "UNMATCHED" ? `
+          <div class="match-controls">
+            ${candidates.length ? `
+              <select id="match-req-${b.id}">
+                ${candidates.map(r => {
+                  const isNear = nearbyMatches.some(m => m.id === r.id);
+                  const kind = r.category === "COMMUNITY" ? "Community" : r.category === "FAMILY" ? "Family" : "Single 1-meal";
+                  return `<option value="${r.id}">${isNear ? "[Nearby Match]" : "[Other Zone]"} ${escapeHtml(r.zone)} — ${escapeHtml(r.meals)} meals (${escapeHtml(r.regId || "Voice")} · ${kind})</option>`;
+                }).join("")}
+              </select>
+              <button class="btn sm" type="button" onclick="dispatchSelectedMatch(${b.id})">Match &amp; Broadcast</button>
+            ` : `<span class="match-note">No waiting requests available yet.</span>`}
+            ${b.templeFallback ? `<button class="btn ghost sm" type="button" onclick="dispatchTempleFallback(${b.id})">Dispatch Temple Fallback</button>` : ""}
+          </div>
+        ` : "";
+
+        return `
+          <div class="card">
+            <div class="card-top">
+              <strong>${escapeHtml(b.zone)} — ${escapeHtml(b.meals)} meals (${escapeHtml(b.expiry)}h left)</strong>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span class="badge ${badgeClass(b)}">${escapeHtml(b.status)}</span>
+                <button class="btn ghost sm" type="button" onclick="removeBatch(${b.id})">Remove</button>
+              </div>
+            </div>
+            <div class="venue-note"><b>Hall:</b> ${escapeHtml(b.hallName || "—")} · <b>Phone:</b> ${escapeHtml(b.contact || "—")} · <b>Address:</b> ${escapeHtml(b.address || "—")}</div>
+            <div class="match-note">
+              ${b.status === "UNMATCHED"
+                ? (nearbyMatches[0]
+                  ? `<span class="match-ok">Suggested match:</span> "${escapeHtml(nearbyMatches[0].address)}" (${escapeHtml(nearbyMatches[0].meals)} meals)`
+                  : "Hold: No same/nearby waiting request yet (you can still pick a waiting request or use Temple Fallback if ≤ 1h).")
+                : `Relay: <b>${escapeHtml(b.relayCode)}</b> · Pickup OTP: <b>${escapeHtml(b.pickupOtp)}</b> · Delivery OTP: <b>${escapeHtml(b.deliveryOtp || "—")}</b> · Claimed: <b>${escapeHtml(b.claimedByName || "Pending Accept")}</b>`}
+            </div>
+            ${matchControls}
+            <div class="roster">${rosterHtml || `<span class="match-note">No authorized volunteers mapped to this zone.</span>`}</div>
+          </div>
+        `;
+      }).join("") : "<p class='sub'>No batches yet.</p>";
+
+      document.getElementById("assocRequests").innerHTML = requests.length ? requests.map(r => {
+        const kind = r.category === "COMMUNITY" ? "Community Cluster" : r.category === "FAMILY" ? "Family" : "Single Person";
+        return `
+          <div class="card">
+            <div class="card-top"><strong>${escapeHtml(r.zone)} — ${escapeHtml(r.meals)} meals (${escapeHtml(r.regId || "Voice")} · ${kind})</strong><span class="badge ${r.status === "WAITING" ? "temple" : "open"}">${escapeHtml(r.status)}</span></div>
+            <div class="match-note">"${escapeHtml(r.address)}" · Delivery OTP: <b>${escapeHtml(r.deliveryOtp)}</b></div>
+          </div>
+        `;
+      }).join("") : "<p class='sub'>No voice requests yet.</p>";
+
+      // Event Manager handover gate
+      document.getElementById("eventBatches").innerHTML = batches.length ? batches.map(b => {
+        const fb = feedback[b.id];
+        return `
+          <div class="card">
+            <div class="card-top">
+              <strong>${escapeHtml(b.zone)} — ${escapeHtml(b.meals)} meals (${escapeHtml(b.relayCode)})</strong>
+              <span class="badge ${badgeClass(b)}">${b.status === "DELIVERED" ? "DELIVERED" : b.pickupVerified ? "FOOD HANDED OVER" : escapeHtml(b.status)}</span>
+            </div>
+            <div class="venue-note"><b>Hall:</b> ${escapeHtml(b.hallName || "—")} · <b>Phone:</b> ${escapeHtml(b.contact || "—")} · <b>Address:</b> ${escapeHtml(b.address || "—")}</div>
+            <div class="match-note">
+              Assigned Volunteer: <b>${escapeHtml(b.claimedByName || "None yet")}</b> · Pickup OTP Sent to Manager: <b>${b.pickupOtpSentToManager ? "Yes" : "Waiting for accept"}</b>
+            </div>
+            ${b.pickupOtpSentToManager && !b.pickupVerified && b.status !== "DELIVERED" ? `
+              <div class="otp-alert">
+                Pickup OTP <b>${escapeHtml(b.pickupOtp)}</b> was dispatched to Event Manager for ${escapeHtml(b.claimedByName)}. Type it below to verify and hand over food.
+              </div>
+              <div class="otp-box">
+                <input
+                  id="event-pickup-${b.id}"
+                  inputmode="numeric"
+                  maxlength="4"
+                  placeholder="Type 4-digit Pickup OTP"
+                  value="${escapeHtml(b.riderSubmittedPickupOtp || "")}"
+                  onkeydown="if (event.key === 'Enter') { event.preventDefault(); managerVerifyAndHandover(${b.id}); }"
+                />
+                <button class="btn" type="button" onclick="managerVerifyAndHandover(${b.id})">Verify OTP &amp; Hand Over Food</button>
+              </div>
+            ` : b.pickupVerified ? `
+              <div class="match-note match-ok">Pickup OTP verified. Food handed over to ${escapeHtml(b.claimedByName)}.</div>
+            ` : ""}
+            ${b.relayMessages.length ? `<div class="relay-box"><b>Relay Check-ins:</b> ${b.relayMessages.map(m => `[${escapeHtml(m.time)}] ${escapeHtml(m.note)}`).join(" · ")}</div>` : ""}
+            ${fb ? `<div class="${fb.ok ? "match-note match-ok" : "err-note"}">${escapeHtml(fb.msg)}</div>` : ""}
+          </div>
+        `;
+      }).join("") : "<p class='sub'>Post a batch above to manage pickup OTP verification.</p>";
+
+      // Delivery dual-OTP flow (authorized only)
+      const visibleForRider = dispatchedBatches.filter(b => {
+        const isEligible = getEligibleVolunteers(b.zone).some(v => v.id === rider.id);
+        return isEligible || b.claimedBy === rider.id;
+      });
+
+      document.getElementById("deliveryList").innerHTML = visibleForRider.length ? visibleForRider.map(b => {
+        const fb = feedback[b.id];
+        const isDeclined = b.declinedRiderIds.includes(rider.id);
+        const isOwner = b.claimedBy === rider.id;
+
+        return `
+          <div class="card">
+            <div class="card-top"><strong>${escapeHtml(b.zone)} — ${escapeHtml(b.meals)} meals (${escapeHtml(b.relayCode)})</strong><span class="badge ${badgeClass(b)}">${escapeHtml(b.status)}</span></div>
+            <div class="venue-note"><b>Pickup Hall:</b> ${escapeHtml(b.hallName || "—")} · <b>Phone:</b> ${escapeHtml(b.contact || "—")} · <b>Address:</b> ${escapeHtml(b.address || "—")}</div>
+            <div class="relay-box">
+              <b>Contact Event Manager (Masked Relay):</b> Dispatch Desk ID <code>${escapeHtml(b.relayCode)}</code>
+              <div class="otp-box">
+                <input
+                  id="relay-${b.id}"
+                  placeholder="e.g. Arriving in 5 mins"
+                  onkeydown="if (event.key === 'Enter') { event.preventDefault(); sendRelayNote(${b.id}); }"
+                />
+                <button class="btn ghost" type="button" onclick="sendRelayNote(${b.id})">Send Relay Note</button>
+              </div>
+              ${b.relayMessages.length ? `<div class="match-note"><b>Check-ins:</b> ${b.relayMessages.map(m => `[${escapeHtml(m.time)}] ${escapeHtml(m.note)}`).join(" · ")}</div>` : ""}
+            </div>
+
+            ${b.status === "DELIVERED" ? `
+              <div class="match-note match-ok">Food delivered to needy people! Confirmed in both Delivery &amp; Voice Intake tabs (${escapeHtml(b.deliveredAt || "Verified")}).</div>
+            ` : !b.claimedBy ? (
+              isDeclined
+                ? `<div class="err-note">You marked this batch Unavailable. Waiting for other authorized members.</div>`
+                : `
+                  <div class="otp-box">
+                    <button class="btn" type="button" onclick="acceptBatch(${b.id})">Accept (Atomic Lock)</button>
+                    <button class="btn warn" type="button" onclick="markUnavailable(${b.id})">Unavailable</button>
+                  </div>
+                `
+            ) : !isOwner ? `
+              <div class="match-note">Locked by another authorized volunteer: <b>${escapeHtml(b.claimedByName)}</b>.</div>
+            ` : `
+              <div class="otp-alert">
+                <b>Your Pickup OTP: ${escapeHtml(b.pickupOtp)}</b> — This OTP was also sent to the Event Manager. Show/share it at pickup so the manager can hand over the food.
+              </div>
+              <div class="match-note">Manager handover status: <b>${b.pickupVerified ? "Verified (Food Collected)" : "Waiting for Manager to verify Pickup OTP"}</b></div>
+              <div class="otp-box">
+                <input id="deliv-otp-${b.id}" inputmode="numeric" maxlength="5" placeholder="Needy's 5-digit Delivery OTP" />
+                <button class="btn" type="button" onclick="verifyDeliveryOtp(${b.id})">Verify Recipient &amp; Deliver</button>
+              </div>
+            `}
+            ${fb ? `<div class="${fb.ok ? "match-note match-ok" : "err-note"}">${escapeHtml(fb.msg)}</div>` : ""}
+          </div>
+        `;
+      }).join("") : `<p class='sub'>No dispatched batches assigned to ${escapeHtml(rider.name)}'s authorized zones right now.</p>`;
+    }
+
+    // ---- Floating Help Desk AI Voice Assistant ----
+    function toggleHelpDesk() {
+      const drawer = document.getElementById("helpDrawer");
+      if (!drawer) return;
+      drawer.classList.toggle("open");
+      if (drawer.classList.contains("open")) {
+        const input = document.getElementById("helpInput");
+        if (input) input.focus();
+      }
+    }
+
+    function appendHelpMsg(role, text) {
+      const log = document.getElementById("helpLog");
+      if (!log) return;
+      const div = document.createElement("div");
+      div.className = `help-msg ${role}`;
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function helpSpeak(text) {
+      appendHelpMsg("bot", text);
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "en-IN";
+          window.speechSynthesis.speak(u);
+        } catch {}
+      }
+    }
+
+    function clickTabById(tabId) {
+      const btn = document.querySelector(`.tab-btn[onclick*="'${tabId}'"]`);
+      if (btn) openTab(tabId, btn);
+    }
+
+    function sendHelpText() {
+      const input = document.getElementById("helpInput");
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      askHelpDesk(text);
+    }
+
+    function askHelpDesk(raw) {
+      const query = (raw || "").trim();
+      if (!query) return;
+      appendHelpMsg("user", query);
+      const q = query.toLowerCase();
+
+      if (q.includes("ngo") || q.includes("eligib") || q.includes("survey")) {
+        clickTabById("ngo");
+        return helpSpeak("Opened NGO Eligibility tab. You can inspect monthly eligibility surveys, compare month-over-month flips, or toggle IDs.");
+      }
+      if (q.includes("intake") || q.includes("voice tab") || q.includes("needy tab") || q.includes("registration tab")) {
+        clickTabById("intake");
+        return helpSpeak("Opened Voice Intake tab. Enter a single-person SGL or NEEDY ID (1 meal), a FAM ID (2 or more members), or a COM cluster ID.");
+      }
+      if (q.includes("association") || q.includes("match")) {
+        clickTabById("assoc");
+        return helpSpeak("Opened Association tab. Select a waiting needy request and click Match & Broadcast.");
+      }
+      if (q.includes("event") || q.includes("manager") || q.includes("hall") || q.includes("post food")) {
+        clickTabById("event");
+        return helpSpeak("Opened Event Manager tab. Post surplus food here or verify the volunteer's 4-digit Pickup OTP.");
+      }
+      if (q.includes("delivery") || q.includes("volunteer") || q.includes("rider")) {
+        clickTabById("delivery");
+        return helpSpeak("Opened Delivery tab. Switch the active volunteer session if needed, then click Accept.");
+      }
+      if (q.includes("sample") || q.includes("demo")) {
+        seedDemo();
+        clickTabById("assoc");
+        return helpSpeak("Sample data loaded. I opened the Association tab so you can match and dispatch a batch.");
+      }
+      if (q.includes("clear") || q.includes("reset")) {
+        clearAll();
+        return helpSpeak("All batches and requests have been cleared.");
+      }
+      if (q.includes("single") || q.includes("two") || q.includes("2") || q.includes("family") || q.includes("community") || q.includes("hoard") || q.includes("limit") || q.includes("cap")) {
+        return helpSpeak("Single-person SGL and NEEDY IDs are capped at 1 meal. Family FAM IDs support 2 or more members (like FAM-002 for 2 meals), and COM IDs cover community clusters.");
+      }
+      if (q.includes("status") || q.includes("how many") || q.includes("count")) {
+        const posted = batches.reduce((a, b) => a + (Number(b.meals) || 0), 0);
+        const delivered = batches.filter(b => b.status === "DELIVERED").reduce((a, b) => a + (Number(b.meals) || 0), 0);
+        const openReq = requests.filter(r => r.status === "WAITING").length;
+        const regCount = getLiveHeadcount();
+        return helpSpeak(`${regCount} people are registered right now. Currently ${posted} meals posted, ${delivered} meals verified as delivered, and ${openReq} open requests waiting.`);
+      }
+
+      helpSpeak("I can navigate you to Voice Intake, Association, Event Manager, Delivery, or NGO Eligibility, or explain monthly eligibility surveys.");
+    }
+
+    function listenHelpVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return helpSpeak("Use Chrome or Edge for microphone input, or type your question in the box.");
+      const btn = document.getElementById("helpMicBtn");
+      try {
+        const rec = new SR();
+        rec.lang = "en-IN";
+        if (btn) btn.textContent = "...";
+        rec.onresult = (e) => {
+          const spoken = e.results[0][0].transcript.trim();
+          if (btn) btn.textContent = "Mic";
+          askHelpDesk(spoken);
+        };
+        rec.onerror = () => {
+          if (btn) btn.textContent = "Mic";
+          helpSpeak("Sorry, I didn't catch that. Please tap Mic and try again.");
+        };
+        rec.onend = () => {
+          if (btn) btn.textContent = "Mic";
+        };
+        rec.start();
+      } catch {
+        if (btn) btn.textContent = "Mic";
+        helpSpeak("Microphone could not be started. You can type your question instead.");
+      }
+    }
+
+    initZonesAndRiders();
+    render();
+    setInterval(stepHeadcountPulse, 9000);
+    speak("Welcome to Pasi Ara. Please tell your registration number.");
+  </script>
+</body>
+</html>
